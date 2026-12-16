@@ -73,7 +73,7 @@ class Options(object):
         Update options from options list, but only if the option is already defined.
         """
         if isinstance(options, Options):
-            options = options.values
+            options = options._values
         for k, v in options.items():
             if k in self._values or addoptions:
                 self._values[k] = v

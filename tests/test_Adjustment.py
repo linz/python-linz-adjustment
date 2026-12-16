@@ -192,6 +192,15 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.setConfig("debug_station_offsets", "true")
         self.runAdjustment("Test 7", adj)
 
+    def test_008_options_from_adjustment(self):
+        """
+        Adjustment options can be copied from another adjustment
+        """
+        adj1 = Adjustment.Adjustment()
+        adj1.setConfig("refraction_coefficient", "0.1")
+        adj2 = Adjustment.Adjustment(options=adj1.options)
+        self.assertEqual(adj2.options.refractionCoefficient, 0.1)
+
     def test_050_output_coords(self):
         """
         With station heights
