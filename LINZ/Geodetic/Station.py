@@ -210,7 +210,7 @@ class Station(object):
         diff = self.vectorTo(trgtstn, instofst, trgtofst, offsettype=offsettype)
         # Want the mean vertical vector...
         enu = self.enu()[2] + trgtstn.enu()[2]
-        enu /= np.sqrt(np.vdot(diff, diff))
+        enu /= np.sqrt(np.vdot(enu, enu))
         diff = diff - enu * np.vdot(diff, enu)
         dist = np.sqrt(np.vdot(diff, diff))
         if not ddxyz:
