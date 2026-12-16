@@ -234,6 +234,22 @@ class AdjustmentTestCase(fileunittest.TestCase):
         self.assertEqual(remaining, [("ST1", "ST2")])
         self.assertEqual(adj.missingStationList(clean=True), [])
 
+    def test_011_error_not_hidden_by_output(self):
+        """
+        An adjustment error is not replaced by an error writing outputs
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        net = Network.Network()
+        net.addStation(st1, st2)
+        obs = [SD(st1, st2)]
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("sinex_output_file", self.outputFilePath("test_011.snx"))
+        adj.setConfig("sinex_site_id", "NOMARK NOMK A NOMARK Missing mark")
+        with self.assertRaises(Adjustment.SingularityError):
+            adj.run()
+
     def test_050_output_coords(self):
         """
         With station heights

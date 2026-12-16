@@ -2080,8 +2080,19 @@ class Adjustment(object):
         self.runSetup()
         try:
             self.runCalculateSolution()
-        finally:
-            self.runOutputs()
+        except Exception:
+            # Write what output we can, but report the error that stopped
+            # the adjustment rather than any error from writing the output.
+            try:
+                self.runOutputs()
+            except Exception as ex:
+                self.write(
+                    "\nError writing output after failed adjustment: {0}\n".format(
+                        str(ex) or repr(ex)
+                    )
+                )
+            raise
+        self.runOutputs()
 
     @staticmethod
     def main(plugins=None, software=None):
