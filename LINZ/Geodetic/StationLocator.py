@@ -244,7 +244,15 @@ class StationLocator(object):
                 llh0 = GRS80.geodetic(self.xyz)
                 hgtdiff = 0.0
                 if "LV" in obs:
-                    hgtdiff = np.mean([o.obsvalue.value for o in obs["LV"]])
+                    hgtdiffs = []
+                    for o in obs["LV"]:
+                        hd = o.obsvalue.value
+                        hd += o.obsvalue.insthgt
+                        hd -= o.obsvalue.trgthgt
+                        if o.reverse:
+                            hd = -hd
+                        hgtdiffs.append(hd)
+                    hgtdiff = np.mean(hgtdiffs)
                 # Only use ZD if don't have levelled height difference
                 elif "ZD" in obs:
                     slope = True
@@ -262,7 +270,10 @@ class StationLocator(object):
                         sd = math.sin(angle) * distance if slope else distance
                         corr = sd / (2.0 * (llh0[2] + MeanEarthRadius))
                         angle -= corr
-                        hd = math.cos(angle) * distance
+                        if slope:
+                            hd = math.cos(angle) * distance
+                        else:
+                            hd = distance / math.tan(angle)
                         hd += o.obsvalue.insthgt
                         hd -= o.obsvalue.trgthgt
                         if o.reverse:

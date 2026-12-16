@@ -15,6 +15,7 @@ sys.path.append(
 )
 
 from Geodetic import Station, Network, StationLocator
+from Geodetic.Observation import Observation, ObservationValue
 from createobs import HA, AZ, SD, ZD, LV, GX, Traverse
 
 class StationLocatorTestCase(unittest.TestCase):
@@ -69,6 +70,39 @@ class StationLocatorTestCase(unittest.TestCase):
         obs.append(AZ(st1, st2))
         obs.append(SD(st1, st2))
         obs.append(LV(st1, st2))
+        self.checkLocator(net, obs, [st2])
+
+    def test_001a_reverse_lv(self):
+        """
+        Levelled height difference observed from the new station
+        """
+        net = Network.Network()
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        net.addStation(st1)
+        obs = []
+        obs.append(AZ(st1, st2))
+        obs.append(SD(st1, st2))
+        obs.append(LV(st2, st1))
+        self.checkLocator(net, obs, [st2])
+
+    def test_001b_hd_zd(self):
+        """
+        Horizontal distance and zenith distance on a steep line
+        """
+        net = Network.Network()
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.01, -45.0, 310.0))
+        net.addStation(st1)
+        obs = []
+        obs.append(AZ(st1, st2))
+        obs.append(
+            Observation(
+                "HD",
+                obsvalue=ObservationValue("ST1", "ST2", st1.horizontalDistanceTo(st2), 0.001),
+            )
+        )
+        obs.append(ZD(st1, st2))
         self.checkLocator(net, obs, [st2])
 
     def test_003_basic_offset_ha(self):
