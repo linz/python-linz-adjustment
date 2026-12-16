@@ -50,6 +50,22 @@ class StationLocatorTestCase(fileunittest.TestCase):
         obslist.append(self.angleSet("S0", "S8", 42.0, "S9", 252.0))
         self.checkMergeAngles("Test 000", obslist)
 
+    def test_001_wrap_at_360(self):
+        """
+        A target direction that is just below 360 in one set and just
+        above 0 in another
+        """
+        obslist = [
+            self.angleSet("S0", "T", 0.0005, "U", 100.0),
+            self.angleSet("S0", "T", 359.9995, "U", 100.001),
+        ]
+        merged = MergeAnglesPlugin._mergeAngleObservations(obslist)
+        self.assertEqual(len(merged), 1)
+        values = {o.trgtstn: o for o in merged[0].obsvalues}
+        self.assertAlmostEqual(values["T"].value, 0.0, 6)
+        self.assertAlmostEqual(values["U"].value, 100.0005, 6)
+        self.assertLess(values["U"].stderr, 0.01)
+
 
 if __name__ == "__main__":
     fileunittest.main()
