@@ -197,17 +197,17 @@ class Adjustment(object):
 
     def __init__(
         self,
-        stations=Network(),
-        observations=[],
+        stations=None,
+        observations=None,
         options=None,
         config_file=None,
         output_file=None,
-        plugins=[],
+        plugins=None,
         verbose=False,
     ):
 
-        self.stations = stations
-        self.observations = observations
+        self.stations = stations if stations is not None else Network()
+        self.observations = observations if observations is not None else []
         self.originalXyz = {}
 
         self.options = Options()

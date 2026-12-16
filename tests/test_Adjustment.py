@@ -250,6 +250,21 @@ class AdjustmentTestCase(fileunittest.TestCase):
         with self.assertRaises(Adjustment.SingularityError):
             adj.run()
 
+    def test_012_no_shared_defaults(self):
+        """
+        Adjustments and observation values do not share default containers
+        """
+        from Geodetic.Observation import ObservationValue
+
+        adj1 = Adjustment.Adjustment()
+        adj2 = Adjustment.Adjustment()
+        self.assertIsNot(adj1.stations, adj2.stations)
+        self.assertIsNot(adj1.observations, adj2.observations)
+        v1 = ObservationValue("ST1", "ST2", 1.0)
+        v2 = ObservationValue("ST1", "ST2", 1.0)
+        v1.attributes["setup"] = "A"
+        self.assertEqual(v2.attributes, {})
+
     def test_050_output_coords(self):
         """
         With station heights
