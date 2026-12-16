@@ -164,6 +164,19 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.setConfig("refraction_coefficient", "0.0")
         self.runAdjustment("Test 5", adj)
 
+    def test_006_snx_gz_file_type(self):
+        """
+        Compressed SINEX files are read with the SINEX reader
+        """
+        from unittest import mock
+        from Geodetic import SinexObsFile
+
+        adj = Adjustment.Adjustment()
+        for filename in ("test.snx", "test.SNX", "test.snx.gz"):
+            with mock.patch.object(SinexObsFile, "read", return_value=[]) as read:
+                adj.observationSourceIterator(filename)
+                read.assert_called_once_with(filename)
+
     def test_050_output_coords(self):
         """
         With station heights

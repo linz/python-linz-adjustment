@@ -745,12 +745,12 @@ class Adjustment(object):
         if match:
             filetype = match.group(1).lower()
             observationFile = match.group(2)
+        if filetype == "" and re.search(r"\.snx(\.gz)?$", observationFile, re.I):
+            filetype = "snx"
         if filetype == "":
             match = re.search(r"\.(\w+)$", observationFile)
             if match:
                 filetype = match.group(1).lower()
-        if filetype == "" and re.search(r"\.snx(\.gz)?$", observationFile, re.I):
-            filetype = "snx"
         if filetype == "msr":
             from . import MsrFile
 
