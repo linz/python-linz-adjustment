@@ -84,7 +84,9 @@ stats_json_file ${configpath}-stats.json
 #
 # Stations can also have just their horizontal position fixed, so that only
 # their height is adjusted (eg intermediate marks on a levelling run).  These
-# need an initial coordinate.  fix_horizontal and free_horizontal work like
+# must be in the coordinate file - it is an error if their only coordinate is
+# one calculated by calculate_missing_stations.  If they are also floated,
+# only their height is floated.  fix_horizontal and free_horizontal work like
 # fix and free, including the reversed default if the first command is free.
 #
 # fix_horizontal code code ...
