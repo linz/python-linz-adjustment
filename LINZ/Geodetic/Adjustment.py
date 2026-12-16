@@ -1132,6 +1132,19 @@ class Adjustment(object):
         adjustenu = self.options.adjustENU
         axes = ("east", "north", "up") if adjustenu else ("X", "Y", "Z")
         hfixed = self._useStationFunc(self.options.horizontalFixedStations, False)
+        # A horizontally fixed station is held at its input coordinate, so it
+        # must have one - not an approximate one calculated by the station
+        # locator, which may be metres in error.
+        nocoord = sorted(
+            code
+            for code in usedStations
+            if code not in mapping and hfixed(code) and code not in self.originalXyz
+        )
+        if nocoord:
+            raise MissingStationError(
+                "Horizontally fixed stations must have input coordinates: "
+                + " ".join(nocoord)
+            )
         for code in sorted(usedStations.keys()):
             if code in mapping:
                 continue
@@ -1606,6 +1619,18 @@ class Adjustment(object):
             xyz = np.array(xyz)
             enu = stn.enu()
             cvr = enu.T.dot(enuerr.dot(enu))
+            prmxyz = self.coordParamMapping[code][1]
+            if len(params) < 3:
+                # Station is only adjusted in some directions (eg height only
+                # for fix_horizontal).  Float just the components the
+                # parameters can change, so that unadjustable components do not
+                # add to the observation count (degrees of freedom).
+                oe = ObsEqn(len(params), self.nparam, diagonalCovar=False)
+                oe.obseq[:, params] = prmxyz.dot(prmxyz.T)
+                oe.obsres[:, 0] = prmxyz.dot(xyz - stn.xyz())
+                oe.setCovar(prmxyz.dot(cvr.dot(prmxyz.T)))
+                self.sumObservation(oe)
+                continue
             obs = Observation("GX", covariance=cvr)
             obs.addObservation(ObservationValue(code, value=xyz))
             oe = self.observationEquation(obs)

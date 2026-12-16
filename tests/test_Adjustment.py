@@ -453,6 +453,77 @@ class AdjustmentTestCase(fileunittest.TestCase):
 
         self.assertAlmostEqual(adj1.ssr / adj2.ssr, 1.0, places=6)
 
+    def floatLevellingAdjustment(self, floatStation):
+        """
+        Levelling between fixed A and horizontally fixed B, with B either
+        floated or given an equivalent extra LV observation from A at its
+        input height.  Returns the adjustment and the height and height
+        variance of B.
+        """
+        from Geodetic.Observation import Observation, ObservationValue
+
+        def lv(value, error):
+            return Observation("LV", obsvalue=ObservationValue("A", "B", value, error))
+
+        hfloat, vfloat = 0.01, 0.02
+        ha, hb = 10.0, 12.0
+        net = Network.Network()
+        net.addStation(Station.Station("A", llh=(171.0, -45.0, ha)))
+        net.addStation(Station.Station("B", llh=(171.001, -45.0005, hb)))
+        obs = [lv(2.003, 0.002), lv(1.999, 0.003)]
+        if not floatStation:
+            obs.append(lv(hb - ha, vfloat))
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("fix", "A")
+        adj.setConfig("fix_horizontal", "B")
+        if floatStation:
+            adj.setConfig("float", "{0} {1} B".format(hfloat, vfloat))
+        adj.setConfig("refraction_coefficient", "0.0")
+        adj.run()
+        pb = adj.coordParamMapping["B"][0][0]
+        return adj, net.get("B").llh()[2], adj.covariance()[pb, pb]
+
+    def test_069_fix_horizontal_float(self):
+        """
+        Floating a horizontally fixed station only floats its height: it is
+        equivalent to an LV observation from a fixed station at the input
+        height, and adds one observation, not three.
+        """
+        adj1, hb1, var1 = self.floatLevellingAdjustment(True)
+        adj2, hb2, var2 = self.floatLevellingAdjustment(False)
+        self.assertEqual(adj1.nparam, 1)
+        self.assertEqual(adj1.nobs, 3)
+        self.assertEqual(adj1.nobs, adj2.nobs)
+        self.assertAlmostEqual(hb1, hb2, places=8)
+        self.assertAlmostEqual(var1 / var2, 1.0, places=8)
+        self.assertAlmostEqual(adj1.ssr / adj2.ssr, 1.0, places=6)
+
+    def test_069b_fix_horizontal_requires_coordinate(self):
+        """
+        A horizontally fixed station must have an input coordinate, not one
+        calculated by the station locator.
+        """
+        from Geodetic.StationLocatorPlugin import StationLocatorPlugin
+
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        obs = [AZ(st1, st2), SD(st1, st2), ZD(st1, st2)]
+        net = Network.Network()
+        net.addStation(st1)
+        adj = Adjustment.Adjustment(
+            stations=net, observations=obs, verbose=True, plugins=[StationLocatorPlugin]
+        )
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("fix", "ST1")
+        adj.setConfig("fix_horizontal", "ST2")
+        adj.setConfig("calculate_missing_stations", "yes")
+        adj.setConfig("refraction_coefficient", "0.0")
+        with self.assertRaisesRegex(
+            Adjustment.MissingStationError, "must have input coordinates: ST2"
+        ):
+            adj.run()
+
     def test_070_reject_obs(self):
         """
         Reject observation
