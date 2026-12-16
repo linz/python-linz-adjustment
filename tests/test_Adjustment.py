@@ -201,6 +201,23 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj2 = Adjustment.Adjustment(options=adj1.options)
         self.assertEqual(adj2.options.refractionCoefficient, 0.1)
 
+    def test_009_network_csv_extra_data(self):
+        """
+        Write network CSV with extra data columns
+        """
+        net = Network.Network()
+        net.addStation(
+            Station.Station("ST1", llh=(171.0, -45.0, 10.0)),
+            Station.Station("ST2", llh=(171.35, -44.82, 20.0)),
+        )
+        csvfile = self.outputFilePath("test_009.csv")
+        net.writeCsv(csvfile, geodetic=True, extradata={"ST2": {"order": "1"}})
+        with open(csvfile) as f:
+            rows = [line.rstrip().split(",") for line in f]
+        os.remove(csvfile)
+        self.assertEqual(rows[0][-1], "order")
+        self.assertEqual([r[-1] for r in rows[1:]], ["", "1"])
+
     def test_050_output_coords(self):
         """
         With station heights
