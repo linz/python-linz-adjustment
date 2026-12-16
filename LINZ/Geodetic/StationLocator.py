@@ -568,9 +568,9 @@ class StationLocator(object):
                 if len(commonStations) < 2:
                     len0 = len(unfixedAngles)
                     stillUnfixed = set()
-                    for hasset in unfixedAngles:
-                        if not haset.defined:
-                            stillUnfixed.add(haset)
+                    for uset in unfixedAngles:
+                        if not uset.defined:
+                            stillUnfixed.add(uset)
                     unfixedAngles = stillUnfixed
                     len1 = len(unfixedAngles)
                     if len1 >= len0:
