@@ -422,6 +422,7 @@ class Adjustment(object):
             outputResidualFileOptions={},
             # Station options
             fixedStations=[],
+            horizontalFixedStations=[],
             acceptStations=[],
             floatStations=[],
             ignoreMissingStations=False,
@@ -565,6 +566,14 @@ class Adjustment(object):
             )
         elif item == "free":
             self.options.fixedStations.extend(
+                ((False, v) for v in self._splitStationList(value))
+            )
+        elif item == "fix_horizontal":
+            self.options.horizontalFixedStations.extend(
+                ((True, v) for v in self._splitStationList(value))
+            )
+        elif item == "free_horizontal":
+            self.options.horizontalFixedStations.extend(
                 ((False, v) for v in self._splitStationList(value))
             )
         elif item == "accept":
@@ -1099,6 +1108,9 @@ class Adjustment(object):
                 the parameters in updateStationCoordParameters
 
         Default implementation simply adjusts x,y,z or e,n,u coord for each station.
+        Stations selected by fix_horizontal are only adjusted in the up direction
+        (the vertical at the station's initial coordinate), whether or not
+        adjust_enu is set.
 
         This routine can be overridden to parameterize station coordinates 
         in terms of other parameters.
@@ -1119,8 +1131,15 @@ class Adjustment(object):
 
         adjustenu = self.options.adjustENU
         axes = ("east", "north", "up") if adjustenu else ("X", "Y", "Z")
+        hfixed = self._useStationFunc(self.options.horizontalFixedStations, False)
         for code in sorted(usedStations.keys()):
             if code in mapping:
+                continue
+            if hfixed(code):
+                station = self.stations.get(code)
+                prmxyz = station.enu()[2:3]
+                prmnos = [self.addParameter(code + " up")]
+                mapping[code] = (prmnos, prmxyz, True)
                 continue
             if adjustenu:
                 station = self.stations.get(code)
@@ -1368,10 +1387,10 @@ class Adjustment(object):
             # Set up the coordinate parameters
             mapping = self.coordParamMapping.get(o.inststn, None)
             if mapping is not None:
-                obseq[i0:i1, mapping[0]] = mapping[1].dot(ddxyz0)
+                obseq[i0:i1, mapping[0]] = mapping[1].dot(ddxyz0).T
             mapping = self.coordParamMapping.get(o.trgtstn, None)
             if mapping is not None:
-                obseq[i0:i1, mapping[0]] += mapping[1].dot(ddxyz1)
+                obseq[i0:i1, mapping[0]] += mapping[1].dot(ddxyz1).T
 
             # Set up the offset parameters
             for stn, doff, dxyz in ((stf, doffi, ddxyz0), (stt, dofft, ddxyz1)):
@@ -1452,11 +1471,18 @@ class Adjustment(object):
         stn = self.stations.get(code)
         if stn is None or mapping is None or len(mapping[0]) == 0:
             return np.zeros((3, 3))
+        # Rotate the parameter mapping to ENU before forming the covariance,
+        # so that components not affected by any parameter (eg horizontal
+        # components of fix_horizontal stations) come out as (near) zero
+        # rather than as small, possibly negative, differences.
         obseq = np.zeros((self.nparam, 3))
-        obseq[mapping[0]] = mapping[1]
-        cvr = obseq.T.dot(N.dot(obseq))
-        enu = stn.enu()
-        cvrenu = enu.dot((enu.dot(cvr)).T)
+        obseq[mapping[0]] = mapping[1].dot(stn.enu().T)
+        cvrenu = obseq.T.dot(N.dot(obseq))
+        # Treat components with negligible variance (rounding noise) as exactly
+        # fixed, so that derived correlations and ellipses are not spurious.
+        fixed = cvrenu.diagonal() < 1.0e-20
+        cvrenu[fixed, :] = 0.0
+        cvrenu[:, fixed] = 0.0
         return cvrenu
 
     def calcResidual(self, obs):
@@ -1885,7 +1911,9 @@ class Adjustment(object):
                     v2 = (cvrenu[1, 1] - cvrenu[0, 0]) / 2.0
                     v3 = cvrenu[0, 1]
                     v4 = math.sqrt(v2 * v2 + v3 * v3)
-                    azmax = math.degrees(math.atan2(v3, v2) / 2.0) if v4 > 0.0 else 0.0
+                    # Azimuth is undefined (rounding noise) for a circular ellipse
+                    circular = v4 <= 1.0e-10 * abs(v1)
+                    azmax = 0.0 if circular else math.degrees(math.atan2(v3, v2) / 2.0)
                     if azmax < 0.0:
                         azmax += 180.0
                     emax = math.sqrt(max(0.0, v1 + v4))

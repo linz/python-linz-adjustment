@@ -281,6 +281,178 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.setConfig("output_coordinate_file", cfname + " offsets")
         self.runAdjustment("Test 61", adj, outputfiles={"coords": cfname})
 
+    def levellingRun(self, adjustENU=False):
+        """
+        Levelling run ST1 -> TP1 -> TP2 -> ST2 with ST1 and ST2 fixed and the
+        intermediate marks horizontally fixed.  TP1 and TP2 start with
+        horizontal and vertical errors, of which only the vertical are corrected.
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        tp1 = Station.Station("TP1", llh=(171.001, -45.0005, 12.0))
+        tp2 = Station.Station("TP2", llh=(171.002, -45.001, 11.0))
+        st2 = Station.Station("ST2", llh=(171.003, -45.0015, 14.0))
+        obs = []
+        obs.append(LV(st1, tp1))
+        obs.append(LV(tp1, tp2))
+        obs.append(LV(tp2, st2))
+        self.offsetStation(tp1, [0.5, 1.0, -0.3])
+        self.offsetStation(tp2, [-0.4, 0.2, 0.25])
+        net = Network.Network()
+        for st in (st1, tp1, tp2, st2):
+            net.addStation(st)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1 ST2")
+        adj.setConfig("fix_horizontal", "re:TP\\d")
+        adj.setConfig("refraction_coefficient", "0.0")
+        if adjustENU:
+            adj.setConfig("adjust_enu", "yes")
+        return adj, tp1, tp2
+
+    def test_065_fix_horizontal(self):
+        """
+        Fix horizontal coordinates - adjust height only
+        """
+        adj, tp1, tp2 = self.levellingRun()
+        start = {st.code(): st.llh() for st in (tp1, tp2)}
+        self.runAdjustment("Test 65", adj)
+        self.assertEqual(adj.nparam, 2)
+        for st in (tp1, tp2):
+            llh0 = start[st.code()]
+            llh = st.llh()
+            self.assertAlmostEqual(llh[0], llh0[0], places=10)
+            self.assertAlmostEqual(llh[1], llh0[1], places=10)
+        self.assertAlmostEqual(tp1.llh()[2], 12.0, places=4)
+        self.assertAlmostEqual(tp2.llh()[2], 11.0, places=4)
+        cvr = adj.stationENUCovariance("TP1")
+        self.assertAlmostEqual(cvr[0, 0], 0.0, places=12)
+        self.assertAlmostEqual(cvr[1, 1], 0.0, places=12)
+        self.assertGreater(cvr[2, 2], 0.0)
+
+    def test_066_fix_horizontal_enu(self):
+        """
+        Fix horizontal coordinates with adjust_enu
+        """
+        adj, tp1, tp2 = self.levellingRun(adjustENU=True)
+        self.runAdjustment("Test 66", adj, checkListing=False)
+        self.assertEqual(adj.nparam, 2)
+        self.assertAlmostEqual(tp1.llh()[2], 12.0, places=4)
+        self.assertAlmostEqual(tp2.llh()[2], 11.0, places=4)
+
+    def test_067_fix_horizontal_gx(self):
+        """
+        Fix horizontal coordinates with a three component (GX) observation,
+        and check that output horizontal errors are finite and zero
+        """
+        for adjustENU in (False, True):
+            st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+            tp1 = Station.Station("TP1", llh=(171.001, -45.0005, 12.0))
+            obs = [LV(st1, tp1), GX(tp1, error=0.01)]
+            self.offsetStation(tp1, [0.0, 0.0, 0.2])
+            net = Network.Network()
+            net.addStation(st1)
+            net.addStation(tp1)
+            adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+            adj.setConfig("fix", "ST1")
+            adj.setConfig("fix_horizontal", "TP1")
+            adj.setConfig("refraction_coefficient", "0.0")
+            if adjustENU:
+                adj.setConfig("adjust_enu", "yes")
+            cfname = self.outputFilePath("test67_coords.csv")
+            adj.setConfig("output_coordinate_file", cfname + " covariances")
+            self.runAdjustment(
+                "Test 67" + (" enu" if adjustENU else ""),
+                adj,
+                checkListing=False,
+                outputfiles={"coords": cfname},
+            )
+            self.assertEqual(adj.nparam, 1)
+            self.assertAlmostEqual(tp1.llh()[2], 12.0, places=6)
+            stderr = np.sqrt(adj.stationENUCovariance("TP1").diagonal())
+            self.assertTrue(np.all(np.isfinite(stderr)))
+            self.assertAlmostEqual(stderr[0], 0.0, places=10)
+            self.assertAlmostEqual(stderr[1], 0.0, places=10)
+            self.assertGreater(stderr[2], 0.0)
+
+    def levellingPathAdjustment(self, viaIntermediate):
+        """
+        Levelling network for test_068.  F is fixed, A, B (and T) are
+        horizontally fixed.  Observations are F->A, a direct A->B with a
+        different value (for redundancy), and either a single A->B levelling
+        run or the same run split into A->T and T->B.
+
+        Returns the adjustment, and the height difference B-A and its variance
+        from the adjustment.
+        """
+        from Geodetic.Observation import Observation, ObservationValue
+
+        d1, s1 = 1.2345, 0.0020
+        d2, s2 = -0.4321, 0.0030
+        dab, sab = 0.8050, 0.0025
+        dfa, sfa = 2.0, 0.0010
+
+        def lv(f, t, value, error):
+            return Observation("LV", obsvalue=ObservationValue(f, t, value, error))
+
+        stations = [
+            Station.Station("F", llh=(171.0, -45.0, 10.0)),
+            Station.Station("A", llh=(171.001, -45.0005, 11.0)),
+            Station.Station("B", llh=(171.003, -45.0015, 13.0)),
+        ]
+        obs = [lv("F", "A", dfa, sfa), lv("A", "B", dab, sab)]
+        if viaIntermediate:
+            stations.append(Station.Station("T", llh=(171.002, -45.001, 15.0)))
+            obs.append(lv("A", "T", d1, s1))
+            obs.append(lv("T", "B", d2, s2))
+        else:
+            obs.append(lv("A", "B", d1 + d2, np.hypot(s1, s2)))
+        net = Network.Network()
+        for st in stations:
+            net.addStation(st)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("fix", "F")
+        adj.setConfig("fix_horizontal", "A B T")
+        adj.setConfig("refraction_coefficient", "0.0")
+        adj.run()
+
+        hdiff = net.get("B").llh()[2] - net.get("A").llh()[2]
+        cvr = adj.covariance()
+        pa = adj.coordParamMapping["A"][0][0]
+        pb = adj.coordParamMapping["B"][0][0]
+        hvar = cvr[pa, pa] + cvr[pb, pb] - 2.0 * cvr[pa, pb]
+
+        # Expected: weighted mean of the levelling run and the direct obs
+        w1 = 1.0 / (s1 * s1 + s2 * s2)
+        w2 = 1.0 / (sab * sab)
+        expected = ((d1 + d2) * w1 + dab * w2) / (w1 + w2)
+        expectedVar = 1.0 / (w1 + w2)
+        return adj, hdiff, hvar, expected, expectedVar
+
+    def test_068_fix_horizontal_intermediate_equivalence(self):
+        """
+        A levelling run through a horizontally fixed intermediate mark with no
+        other observations gives the same endpoint height difference and
+        variance as a single observation with the summed variance.
+        """
+        adj1, hdiff1, hvar1, expected, expectedVar = self.levellingPathAdjustment(
+            False
+        )
+        adj2, hdiff2, hvar2, _, _ = self.levellingPathAdjustment(True)
+
+        self.assertEqual(adj1.nparam, 2)
+        self.assertEqual(adj2.nparam, 3)
+        self.assertEqual(adj1.nobs - adj1.nparam, adj2.nobs - adj2.nparam)
+
+        self.assertAlmostEqual(hdiff1, expected, places=8)
+        self.assertAlmostEqual(hdiff2, expected, places=8)
+        self.assertAlmostEqual(hdiff1, hdiff2, places=8)
+
+        self.assertAlmostEqual(hvar1 / expectedVar, 1.0, places=8)
+        self.assertAlmostEqual(hvar2 / expectedVar, 1.0, places=8)
+        self.assertAlmostEqual(hvar1 / hvar2, 1.0, places=8)
+
+        self.assertAlmostEqual(adj1.ssr / adj2.ssr, 1.0, places=6)
+
     def test_070_reject_obs(self):
         """
         Reject observation

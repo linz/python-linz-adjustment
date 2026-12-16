@@ -5,6 +5,11 @@ import sys
 import numpy as np
 import os.path
 
+basedir=os.path.dirname(os.path.abspath(__file__))
+libdir=os.path.join(os.path.dirname(basedir),"LINZ")
+sys.path.insert(0,basedir)
+sys.path.insert(0,libdir)
+
 import fileunittest
 from Geodetic import MergeAnglesPlugin
 from Geodetic.Observation import Observation, ObservationValue
