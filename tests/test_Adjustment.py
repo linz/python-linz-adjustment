@@ -177,6 +177,21 @@ class AdjustmentTestCase(fileunittest.TestCase):
                 adj.observationSourceIterator(filename)
                 read.assert_called_once_with(filename)
 
+    def test_007_debug_station_offsets(self):
+        """
+        Debug output of station coordinate changes
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        obs = [GB(st1, st2)]
+        self.offsetStation(st2, [0.5, 1.0, -0.3])
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1")
+        adj.setConfig("debug_station_offsets", "true")
+        self.runAdjustment("Test 7", adj)
+
     def test_050_output_coords(self):
         """
         With station heights

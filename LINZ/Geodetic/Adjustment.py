@@ -1180,10 +1180,10 @@ class Adjustment(object):
             xyz = stn.xyz()
             dxyz = paramValues[mapping[0]].dot(mapping[1])
             if printoffsets:
-                denu = stn.enu().dot(dxyz.T).T
+                denu = stn.enu().dot(np.ravel(dxyz))
                 self.writeDebugOutput(
                     "  {0} ENU change {1:.4f} {2:.4f} {3:.4f}\n".format(
-                        code, denu[0, 0], denu[0, 1], denu[0, 2]
+                        code, denu[0], denu[1], denu[2]
                     )
                 )
             if len(mapping) > 2 and mapping[2]:
