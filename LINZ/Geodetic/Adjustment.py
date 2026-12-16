@@ -836,10 +836,9 @@ class Adjustment(object):
                     missing.add((False, o.inststn))
                 if not good_station(o.trgtstn):
                     missing.add((False, o.trgtstn))
-        if clean:
+        missing = sorted(missing, key=lambda x: x[1])
+        if clean and missing:
             self.filterObsByStation(missing)
-        missing = list(missing)
-        missing.sort(key=lambda x: x[1])
         return missing
 
     def _matchCodeFunc(self, code):

@@ -218,6 +218,22 @@ class AdjustmentTestCase(fileunittest.TestCase):
         self.assertEqual(rows[0][-1], "order")
         self.assertEqual([r[-1] for r in rows[1:]], ["", "1"])
 
+    def test_010_clean_missing_stations(self):
+        """
+        Remove observations to stations without coordinates
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        st3 = Station.Station("ST3", llh=(171.2, -44.9, 15.0))
+        obs = [SD(st1, st2), SD(st1, st3), LV(st3, st2)]
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        self.assertEqual(adj.missingStationList(clean=True), [(False, "ST3")])
+        remaining = [(v.inststn, v.trgtstn) for o in adj.observations for v in o.obsvalues]
+        self.assertEqual(remaining, [("ST1", "ST2")])
+        self.assertEqual(adj.missingStationList(clean=True), [])
+
     def test_050_output_coords(self):
         """
         With station heights
