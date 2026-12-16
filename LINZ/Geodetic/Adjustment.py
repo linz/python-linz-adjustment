@@ -422,6 +422,7 @@ class Adjustment(object):
             outputResidualFileOptions={},
             # Station options
             fixedStations=[],
+            horizontalFixedStations=[],
             acceptStations=[],
             floatStations=[],
             ignoreMissingStations=False,
@@ -565,6 +566,14 @@ class Adjustment(object):
             )
         elif item == "free":
             self.options.fixedStations.extend(
+                ((False, v) for v in self._splitStationList(value))
+            )
+        elif item == "fix_horizontal":
+            self.options.horizontalFixedStations.extend(
+                ((True, v) for v in self._splitStationList(value))
+            )
+        elif item == "free_horizontal":
+            self.options.horizontalFixedStations.extend(
                 ((False, v) for v in self._splitStationList(value))
             )
         elif item == "accept":
@@ -1099,6 +1108,9 @@ class Adjustment(object):
                 the parameters in updateStationCoordParameters
 
         Default implementation simply adjusts x,y,z or e,n,u coord for each station.
+        Stations selected by fix_horizontal are only adjusted in the up direction
+        (the vertical at the station's initial coordinate), whether or not
+        adjust_enu is set.
 
         This routine can be overridden to parameterize station coordinates 
         in terms of other parameters.
@@ -1119,8 +1131,15 @@ class Adjustment(object):
 
         adjustenu = self.options.adjustENU
         axes = ("east", "north", "up") if adjustenu else ("X", "Y", "Z")
+        hfixed = self._useStationFunc(self.options.horizontalFixedStations, False)
         for code in sorted(usedStations.keys()):
             if code in mapping:
+                continue
+            if hfixed(code):
+                station = self.stations.get(code)
+                prmxyz = station.enu()[2:3]
+                prmnos = [self.addParameter(code + " up")]
+                mapping[code] = (prmnos, prmxyz, True)
                 continue
             if adjustenu:
                 station = self.stations.get(code)

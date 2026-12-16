@@ -281,6 +281,63 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.setConfig("output_coordinate_file", cfname + " offsets")
         self.runAdjustment("Test 61", adj, outputfiles={"coords": cfname})
 
+    def levellingRun(self, adjustENU=False):
+        """
+        Levelling run ST1 -> TP1 -> TP2 -> ST2 with ST1 and ST2 fixed and the
+        intermediate marks horizontally fixed.  TP1 and TP2 start with
+        horizontal and vertical errors, of which only the vertical are corrected.
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        tp1 = Station.Station("TP1", llh=(171.001, -45.0005, 12.0))
+        tp2 = Station.Station("TP2", llh=(171.002, -45.001, 11.0))
+        st2 = Station.Station("ST2", llh=(171.003, -45.0015, 14.0))
+        obs = []
+        obs.append(LV(st1, tp1))
+        obs.append(LV(tp1, tp2))
+        obs.append(LV(tp2, st2))
+        self.offsetStation(tp1, [0.5, 1.0, -0.3])
+        self.offsetStation(tp2, [-0.4, 0.2, 0.25])
+        net = Network.Network()
+        for st in (st1, tp1, tp2, st2):
+            net.addStation(st)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1 ST2")
+        adj.setConfig("fix_horizontal", "re:TP\\d")
+        adj.setConfig("refraction_coefficient", "0.0")
+        if adjustENU:
+            adj.setConfig("adjust_enu", "yes")
+        return adj, tp1, tp2
+
+    def test_065_fix_horizontal(self):
+        """
+        Fix horizontal coordinates - adjust height only
+        """
+        adj, tp1, tp2 = self.levellingRun()
+        start = {st.code(): st.llh() for st in (tp1, tp2)}
+        self.runAdjustment("Test 65", adj)
+        self.assertEqual(adj.nparam, 2)
+        for st in (tp1, tp2):
+            llh0 = start[st.code()]
+            llh = st.llh()
+            self.assertAlmostEqual(llh[0], llh0[0], places=10)
+            self.assertAlmostEqual(llh[1], llh0[1], places=10)
+        self.assertAlmostEqual(tp1.llh()[2], 12.0, places=4)
+        self.assertAlmostEqual(tp2.llh()[2], 11.0, places=4)
+        cvr = adj.stationENUCovariance("TP1")
+        self.assertAlmostEqual(cvr[0, 0], 0.0, places=12)
+        self.assertAlmostEqual(cvr[1, 1], 0.0, places=12)
+        self.assertGreater(cvr[2, 2], 0.0)
+
+    def test_066_fix_horizontal_enu(self):
+        """
+        Fix horizontal coordinates with adjust_enu
+        """
+        adj, tp1, tp2 = self.levellingRun(adjustENU=True)
+        self.runAdjustment("Test 66", adj, checkListing=False)
+        self.assertEqual(adj.nparam, 2)
+        self.assertAlmostEqual(tp1.llh()[2], 12.0, places=4)
+        self.assertAlmostEqual(tp2.llh()[2], 11.0, places=4)
+
     def test_070_reject_obs(self):
         """
         Reject observation

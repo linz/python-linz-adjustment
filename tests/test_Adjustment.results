@@ -1116,3 +1116,40 @@ C           -0.0833   0.0017
 >>>> test_252__station_st1_coordinates array([ 171.          ,  -45.          ,    9.9999999991])
 >>>> test_252__station_st2_coordinates array([ 171.0024648076,  -45.0001602455,   15.5843333323])
 >>>>
+>>>> test_65__output 
+Observation summary:
+  3 Height difference observations
+  Using refraction coefficient 0.000
+
+Calculating 2 parameters
+Iteration 1: max coord change 0.3000m at TP1
+Iteration 2: max coord change 0.0000m at TP1
+
+Sum of squared residuals:     0.000000
+Number of parameters:         2
+Number of observations:       3
+Degrees of freedom:           1
+Standard error of unit weight 0.0000
+
+Summary of residuals
+
+  Type       NRes   RMS   
+  LV            3   0.0000
+
+>>>> test_65__obs [LV,ST1,TP1,0.0000,0.0000,2.0000,0.0010
+, LV,TP1,TP2,0.0000,0.0000,-1.0000,0.0010
+, LV,TP2,ST2,0.0000,0.0000,3.0000,0.0010
+]
+>>>> test_65__station_st1_coordinates array([171.          , -45.          ,   9.9999999991])
+>>>> test_65__station_st2_coordinates array([171.003       , -45.0015      ,  13.9999999991])
+>>>> test_65__station_tp1_coordinates array([171.0010063415, -45.0004910017,  12.0000000009])
+>>>> test_65__station_tp2_coordinates array([171.0019949268, -45.0009982003,  11.0000000009])
+>>>> test_66__obs [LV,ST1,TP1,0.0000,0.0000,2.0000,0.0010
+, LV,TP1,TP2,0.0000,0.0000,-1.0000,0.0010
+, LV,TP2,ST2,0.0000,0.0000,3.0000,0.0010
+]
+>>>> test_66__station_st1_coordinates array([171.          , -45.          ,   9.9999999991])
+>>>> test_66__station_st2_coordinates array([171.003       , -45.0015      ,  13.9999999991])
+>>>> test_66__station_tp1_coordinates array([171.0010063415, -45.0004910017,  12.0000000009])
+>>>> test_66__station_tp2_coordinates array([171.0019949268, -45.0009982003,  11.0000000009])
+>>>>
