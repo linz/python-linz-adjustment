@@ -1410,7 +1410,8 @@ class Adjustment(object):
                 if doff is None:
                     continue
                 prms, dprm = doff
-                obseq[i0:i1, prms] = dprm.dot(dxyz)
+                # += as the instrument and target may share a parameter
+                obseq[i0:i1, prms] += dprm.dot(dxyz).T
 
         # Need special handling for horizontal angles
 

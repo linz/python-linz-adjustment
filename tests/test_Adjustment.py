@@ -778,6 +778,61 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.setConfig("debug_observation_equations", "true")
         self.runAdjustment("Test 252", adj, checkListing=True)
 
+    def test_253_setup_height_gb(self):
+        """
+        Setup height estimated from a GB (3 component) observation
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.002, -45.001, 15.0))
+        obs = [GB(st1, st2), GB(st1, st2, trgthgt=0.5)]
+        obs[1].obsvalues[0].trgthgt = 0.0
+        obs[1].obsvalues[0].attributes = {"setup": "B"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1")
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.setConfig("inst_trgt_setup_attributes", "none setup")
+        self.runAdjustment("Test 253", adj)
+
+    def test_254_setup_height_shared(self):
+        """
+        Setup height used at both the instrument and target of one observation
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.2, -45.1, 15.0))
+        hgt = 0.3
+        error = 0.001
+        obs = [SD(st1, st2, error=error, insthgt=hgt, trgthgt=hgt)]
+        v = obs[0].obsvalues[0]
+        v.insthgt = 0.0
+        v.trgthgt = 0.0
+        v.attributes = {"isetup": "S", "tsetup": "S"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1 ST2")
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.setConfig("inst_trgt_setup_attributes", "isetup tsetup")
+        self.runAdjustment("Test 254", adj)
+        # Expected standard error from the numerical derivative of SD wrt
+        # a setup height applied at both ends
+        eps = 0.01
+        dsd = (
+            st1.distanceTo(st2, instofst=hgt + eps, trgtofst=hgt + eps)
+            - st1.distanceTo(st2, instofst=hgt - eps, trgtofst=hgt - eps)
+        ) / (2 * eps)
+        expected = error / abs(dsd)
+        stderr = np.sqrt(adj.covariance()[0, 0])
+        if abs(stderr - expected) > 1.0e-3 * expected:
+            self.reportFail(
+                "Test 254 setup height error {0} should be {1}".format(
+                    stderr, expected
+                )
+            )
+
 
 if __name__ == "__main__":
     fileunittest.main()
