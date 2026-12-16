@@ -1515,7 +1515,7 @@ class Adjustment(object):
             if obseqn.diagonal:
                 wda2 = (1.0 / obseqn.obscovar) * A2
             else:
-                wda2 = linalg.solve(obseqn.obscvr, A2)
+                wda2 = linalg.solve(obseqn.obscovar, A2)
 
             ws = A2.T.dot(wda2)
             if ws.size == 1:
