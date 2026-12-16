@@ -338,6 +338,41 @@ class AdjustmentTestCase(fileunittest.TestCase):
         self.assertAlmostEqual(tp1.llh()[2], 12.0, places=4)
         self.assertAlmostEqual(tp2.llh()[2], 11.0, places=4)
 
+    def test_067_fix_horizontal_gx(self):
+        """
+        Fix horizontal coordinates with a three component (GX) observation,
+        and check that output horizontal errors are finite and zero
+        """
+        for adjustENU in (False, True):
+            st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+            tp1 = Station.Station("TP1", llh=(171.001, -45.0005, 12.0))
+            obs = [LV(st1, tp1), GX(tp1, error=0.01)]
+            self.offsetStation(tp1, [0.0, 0.0, 0.2])
+            net = Network.Network()
+            net.addStation(st1)
+            net.addStation(tp1)
+            adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+            adj.setConfig("fix", "ST1")
+            adj.setConfig("fix_horizontal", "TP1")
+            adj.setConfig("refraction_coefficient", "0.0")
+            if adjustENU:
+                adj.setConfig("adjust_enu", "yes")
+            cfname = self.outputFilePath("test67_coords.csv")
+            adj.setConfig("output_coordinate_file", cfname + " covariances")
+            self.runAdjustment(
+                "Test 67" + (" enu" if adjustENU else ""),
+                adj,
+                checkListing=False,
+                outputfiles={"coords": cfname},
+            )
+            self.assertEqual(adj.nparam, 1)
+            self.assertAlmostEqual(tp1.llh()[2], 12.0, places=6)
+            stderr = np.sqrt(adj.stationENUCovariance("TP1").diagonal())
+            self.assertTrue(np.all(np.isfinite(stderr)))
+            self.assertAlmostEqual(stderr[0], 0.0, places=10)
+            self.assertAlmostEqual(stderr[1], 0.0, places=10)
+            self.assertGreater(stderr[2], 0.0)
+
     def test_070_reject_obs(self):
         """
         Reject observation
