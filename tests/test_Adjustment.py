@@ -373,6 +373,86 @@ class AdjustmentTestCase(fileunittest.TestCase):
             self.assertAlmostEqual(stderr[1], 0.0, places=10)
             self.assertGreater(stderr[2], 0.0)
 
+    def levellingPathAdjustment(self, viaIntermediate):
+        """
+        Levelling network for test_068.  F is fixed, A, B (and T) are
+        horizontally fixed.  Observations are F->A, a direct A->B with a
+        different value (for redundancy), and either a single A->B levelling
+        run or the same run split into A->T and T->B.
+
+        Returns the adjustment, and the height difference B-A and its variance
+        from the adjustment.
+        """
+        from Geodetic.Observation import Observation, ObservationValue
+
+        d1, s1 = 1.2345, 0.0020
+        d2, s2 = -0.4321, 0.0030
+        dab, sab = 0.8050, 0.0025
+        dfa, sfa = 2.0, 0.0010
+
+        def lv(f, t, value, error):
+            return Observation("LV", obsvalue=ObservationValue(f, t, value, error))
+
+        stations = [
+            Station.Station("F", llh=(171.0, -45.0, 10.0)),
+            Station.Station("A", llh=(171.001, -45.0005, 11.0)),
+            Station.Station("B", llh=(171.003, -45.0015, 13.0)),
+        ]
+        obs = [lv("F", "A", dfa, sfa), lv("A", "B", dab, sab)]
+        if viaIntermediate:
+            stations.append(Station.Station("T", llh=(171.002, -45.001, 15.0)))
+            obs.append(lv("A", "T", d1, s1))
+            obs.append(lv("T", "B", d2, s2))
+        else:
+            obs.append(lv("A", "B", d1 + d2, np.hypot(s1, s2)))
+        net = Network.Network()
+        for st in stations:
+            net.addStation(st)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("fix", "F")
+        adj.setConfig("fix_horizontal", "A B T")
+        adj.setConfig("refraction_coefficient", "0.0")
+        adj.run()
+
+        hdiff = net.get("B").llh()[2] - net.get("A").llh()[2]
+        cvr = adj.covariance()
+        pa = adj.coordParamMapping["A"][0][0]
+        pb = adj.coordParamMapping["B"][0][0]
+        hvar = cvr[pa, pa] + cvr[pb, pb] - 2.0 * cvr[pa, pb]
+
+        # Expected: weighted mean of the levelling run and the direct obs
+        w1 = 1.0 / (s1 * s1 + s2 * s2)
+        w2 = 1.0 / (sab * sab)
+        expected = ((d1 + d2) * w1 + dab * w2) / (w1 + w2)
+        expectedVar = 1.0 / (w1 + w2)
+        return adj, hdiff, hvar, expected, expectedVar
+
+    def test_068_fix_horizontal_intermediate_equivalence(self):
+        """
+        A levelling run through a horizontally fixed intermediate mark with no
+        other observations gives the same endpoint height difference and
+        variance as a single observation with the summed variance.
+        """
+        adj1, hdiff1, hvar1, expected, expectedVar = self.levellingPathAdjustment(
+            False
+        )
+        adj2, hdiff2, hvar2, _, _ = self.levellingPathAdjustment(True)
+
+        self.assertEqual(adj1.nparam, 2)
+        self.assertEqual(adj2.nparam, 3)
+        self.assertEqual(adj1.nobs - adj1.nparam, adj2.nobs - adj2.nparam)
+
+        self.assertAlmostEqual(hdiff1, expected, places=8)
+        self.assertAlmostEqual(hdiff2, expected, places=8)
+        self.assertAlmostEqual(hdiff1, hdiff2, places=8)
+
+        self.assertAlmostEqual(hvar1 / expectedVar, 1.0, places=8)
+        self.assertAlmostEqual(hvar2 / expectedVar, 1.0, places=8)
+        self.assertAlmostEqual(hvar1 / hvar2, 1.0, places=8)
+
+        self.assertAlmostEqual(adj1.ssr / adj2.ssr, 1.0, places=6)
+
     def test_070_reject_obs(self):
         """
         Reject observation
