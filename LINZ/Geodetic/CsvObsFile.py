@@ -175,8 +175,10 @@ def readConvertToHorDist(csvfile, colnames=None, attributes=None):
                 subtend = sdist * math.sin(zdist) / (2 * approxEarthRadius)
                 hdiff = sdist * math.cos(zdist + subtend)
                 hdifferr = math.hypot(
-                    math.radians(obs.obsvalues[0].stderr) * sdist,
-                    savedsd.obsvalues[0].stderr * subtend,
+                    math.radians(obs.obsvalues[0].stderr)
+                    * sdist
+                    * math.sin(zdist + subtend),
+                    savedsd.obsvalues[0].stderr * math.cos(zdist + subtend),
                 )
                 obs.obsvalues[0].value = hdiff
                 obs.obsvalues[0].stderr = hdifferr
