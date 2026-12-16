@@ -2185,6 +2185,7 @@ class Adjustment(object):
         except Exception as ex:
             errmess = str(ex) or repr(ex)
             print("\nError running adjustment:\n" + errmess)
+            sys.exit(1)
 
 
 if __name__ == "__main__":
