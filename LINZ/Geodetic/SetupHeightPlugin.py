@@ -17,10 +17,11 @@ class SetupHeightPlugin(Plugin):
 
     def pluginOptions(self):
         self.setupHeights = {}
-        self.setupFuncs = None
+        defaultAttributes = ["inst_setup", "trgt_setup"]
+        self.setupFuncs = tuple(self._setupFunc(p) for p in defaultAttributes)
         return dict(
             calculateSetupHeights=False,
-            calculateSetupAttributes=["inst_setup", "trgt_setup"],
+            calculateSetupAttributes=defaultAttributes,
             validSetupRegex=[],
             invalidSetupRegex=[],
             fixSetupValue={},

@@ -919,6 +919,25 @@ class AdjustmentTestCase(fileunittest.TestCase):
                 )
             )
 
+    def test_255_setup_height_default_attributes(self):
+        """
+        Setup heights use the inst_setup and trgt_setup attributes by default
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.002, -45.001, 15.0))
+        obs = [GB(st1, st2), GB(st1, st2, trgthgt=0.5)]
+        obs[1].obsvalues[0].trgthgt = 0.0
+        obs[1].obsvalues[0].attributes = {"trgt_setup": "B"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("fix", "ST1")
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.run()
+        self.assertEqual(adj.nparam, 4)
+
 
 if __name__ == "__main__":
     fileunittest.main()
