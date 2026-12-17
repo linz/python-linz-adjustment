@@ -75,6 +75,7 @@ class StationTestCase(fileunittest.TestCase):
         )
         for f in (
             st1.distanceTo,
+            st1.horizontalDistanceTo,
             st1.azimuthTo,
             st1.geodeticAzimuthTo,
             st1.heightDifferenceTo,
@@ -116,6 +117,17 @@ class StationTestCase(fileunittest.TestCase):
                         name, maxerror, fdata[2], fdiff
                     )
                 )
+
+    def test_004_horizontal_distance(self):
+        st1 = Station.Station("A23C", llh=(172.345, -41.286, 10.0))
+        st2 = Station.Station("A23D", llh=(172.346, -41.286, 60.0))
+        denu = st1.enu().dot(st2.xyz() - st1.xyz())
+        expected = np.hypot(denu[0], denu[1])
+        hd = st1.horizontalDistanceTo(st2)
+        if abs(hd - expected) > 0.001:
+            self.reportFail(
+                "Test4 horizontal distance {0} should be {1}".format(hd, expected)
+            )
 
 
 if __name__ == "__main__":

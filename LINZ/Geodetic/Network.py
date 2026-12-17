@@ -97,10 +97,12 @@ class Network:
             return lambda x: []
 
         def func(code):
-            if code is none:
+            if code is None:
                 return columns
             data = extradata.get(code, {})
             return [data.get(c) for c in columns]
+
+        return func
 
     def writeCsv(self, csvfile, geodetic=None, colnames=None, extradata=None):
         """

@@ -71,13 +71,20 @@ def _mergedObs(obslist):
     b = np.zeros((nobs + 1))
     nrow = 0
     sumwgt = 0.0
+    # The sets are approximately oriented, so take each direction to within
+    # 180 degrees of the first value for its target, so that values either
+    # side of 0/360 are not treated as 360 degrees apart.
+    refvalue = {}
     for iobs, obs in enumerate(obslist):
         iset = iobs + ntarget
         for o in obs.obsvalues:
+            value = o.value
+            ref = refvalue.setdefault(o.trgtstn, value)
+            value = ref + np.mod(value - ref + 180.0, 360.0) - 180.0
             wgt = 1.0 / o.stderr
             A[nrow, iset] = wgt
             A[nrow, targetid[o.trgtstn]] = wgt
-            b[nrow] = o.value * wgt
+            b[nrow] = value * wgt
             sumwgt += wgt
             nrow += 1
 

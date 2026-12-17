@@ -25,7 +25,7 @@ class ObservationValue(object):
         stderr=None,
         insthgt=0.0,
         trgthgt=0.0,
-        attributes={},
+        attributes=None,
     ):
         self.inststn = inststn
         self.trgtstn = trgtstn
@@ -33,7 +33,7 @@ class ObservationValue(object):
         self.stderr = stderr
         self.insthgt = insthgt
         self.trgthgt = trgthgt
-        self.attributes = attributes
+        self.attributes = attributes if attributes is not None else {}
 
     def __repr__(self):
         return self.__str__()

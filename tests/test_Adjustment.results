@@ -758,9 +758,9 @@ Observation files:
   /data/testadj1.csv
 
 Observation summary:
-  2 Azimuth observations
-  6 Height difference observations
-  2 Slope distance observations
+  1 Azimuth observations
+  3 Height difference observations
+  1 Slope distance observations
   Using refraction coefficient 0.075
 
 Calculating 5 parameters
@@ -798,47 +798,22 @@ Observation: SD from ST1 to ST2
   ObsRes: [[-0.0000023285]]
   ObsEq:  [[ 0.            0.           -0.1132157954 -0.9898425481 -0.0859878686]]
   ObsCvr: [[0.00000625]]
-
-Observation: AZ from ST1 to ST2
-  ObsRes: [[-0.0000000047]]
-  ObsEq:  [[ 0.            0.            0.003637083  -0.0001025429 -0.0036083457]]
-  ObsCvr: [[0.0000000007]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.3833333336]]
-  ObsEq:  [[ 0.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[0.5666666663]]
-  ObsEq:  [[ 1.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.4333333337]]
-  ObsEq:  [[ 0.            1.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: SD from ST1 to ST2
-  ObsRes: [[-0.0000023285]]
-  ObsEq:  [[ 0.            0.           -0.1132157954 -0.9898425481 -0.0859878686]]
-  ObsCvr: [[0.00000625]]
 Iteration 1: max coord change 0.3835m at ST2
 Iteration 2: max coord change 0.0004m at ST2
 Iteration 3: max coord change 0.0000m at ST2
 
 Sum of squared residuals:     0.000000
 Number of parameters:         5
-Number of observations:       10
-Degrees of freedom:           5
-Standard error of unit weight 0.0000
+Number of observations:       5
+Degrees of freedom:           0
+Standard error of unit weight 1.0000
 
 Summary of residuals
 
   Type       NRes   RMS   
-  AZ            2   0.0000
-  LV            6   0.0000
-  SD            2   0.0000
+  AZ            0   1.0000
+  LV            0   1.0000
+  SD            0   1.0000
 
 Calculated setup heights:
 
@@ -846,16 +821,11 @@ Setup        Height    Error
 
 A            0.2500    -    
 
-B            0.9500   0.0025
+B            0.9500   0.0035
 
-C           -0.0500   0.0025
+C           -0.0500   0.0035
 
 >>>> test_250__obs [AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
-, LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
-, LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
-, LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
-, SD,ST1,ST2,0.0000,0.0000,195.2365,0.0025,eqpt=DI20 setup=1 source=/data/testadj1.csv:5
-, AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
 , LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
 , LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
 , LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
@@ -870,9 +840,9 @@ Observation files:
   /data/testadj1.csv
 
 Observation summary:
-  3 Azimuth observations
-  9 Height difference observations
-  3 Slope distance observations
+  1 Azimuth observations
+  3 Height difference observations
+  1 Slope distance observations
   Using refraction coefficient 0.075
 
 Calculating 4 parameters
@@ -909,71 +879,21 @@ Observation: SD from ST1 to ST2
   ObsRes: [[-0.0000023285]]
   ObsEq:  [[ 0.           -0.1132157954 -0.9898425481 -0.0859878686]]
   ObsCvr: [[0.00000625]]
-
-Observation: AZ from ST1 to ST2
-  ObsRes: [[-0.0000000047]]
-  ObsEq:  [[ 0.            0.003637083  -0.0001025429 -0.0036083457]]
-  ObsCvr: [[0.0000000007]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.3833333336]]
-  ObsEq:  [[ 0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[0.3166666664]]
-  ObsEq:  [[ 0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.4333333337]]
-  ObsEq:  [[ 1.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: SD from ST1 to ST2
-  ObsRes: [[-0.0000023285]]
-  ObsEq:  [[ 0.           -0.1132157954 -0.9898425481 -0.0859878686]]
-  ObsCvr: [[0.00000625]]
-
-Observation: AZ from ST1 to ST2
-  ObsRes: [[-0.0000000047]]
-  ObsEq:  [[ 0.            0.003637083  -0.0001025429 -0.0036083457]]
-  ObsCvr: [[0.0000000007]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.3833333336]]
-  ObsEq:  [[ 0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[0.3166666664]]
-  ObsEq:  [[ 0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.4333333337]]
-  ObsEq:  [[ 1.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: SD from ST1 to ST2
-  ObsRes: [[-0.0000023285]]
-  ObsEq:  [[ 0.           -0.1132157954 -0.9898425481 -0.0859878686]]
-  ObsCvr: [[0.00000625]]
 Iteration 1: max coord change 0.0333m at ST2
 Iteration 2: max coord change 0.0000m at ST2
 
-Sum of squared residuals:     117600.000004
+Sum of squared residuals:     39200.000001
 Number of parameters:         4
-Number of observations:       15
-Degrees of freedom:           11
-Standard error of unit weight 103.3969
+Number of observations:       5
+Degrees of freedom:           1
+Standard error of unit weight 197.9899
 
 Summary of residuals
 
   Type       NRes   RMS   
-  AZ            3   0.0000
-  LV            9 125.2198
-  SD            3   0.0000
+  AZ            0   1.0000
+  LV            2 197.9899
+  SD            0   1.0000
 
 Calculated setup heights:
 
@@ -983,19 +903,9 @@ A            0.2500    -
 
 B            0.2500    -    
 
-C           -0.4000   0.0018
+C           -0.4000   0.0031
 
 >>>> test_251__obs [AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
-, LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
-, LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
-, LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
-, SD,ST1,ST2,0.0000,0.0000,195.2365,0.0025,eqpt=DI20 setup=1 source=/data/testadj1.csv:5
-, AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
-, LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
-, LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
-, LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
-, SD,ST1,ST2,0.0000,0.0000,195.2365,0.0025,eqpt=DI20 setup=1 source=/data/testadj1.csv:5
-, AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
 , LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
 , LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
 , LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
@@ -1010,9 +920,9 @@ Observation files:
   /data/testadj1.csv
 
 Observation summary:
-  4 Azimuth observations
-  12 Height difference observations
-  4 Slope distance observations
+  1 Azimuth observations
+  3 Height difference observations
+  1 Slope distance observations
   Using refraction coefficient 0.075
 
 Calculating 5 parameters
@@ -1050,97 +960,22 @@ Observation: SD from ST1 to ST2
   ObsRes: [[-0.0000023285]]
   ObsEq:  [[ 0.            0.           -0.1132157954 -0.9898425481 -0.0859878686]]
   ObsCvr: [[0.00000625]]
-
-Observation: AZ from ST1 to ST2
-  ObsRes: [[-0.0000000047]]
-  ObsEq:  [[ 0.            0.            0.003637083  -0.0001025429 -0.0036083457]]
-  ObsCvr: [[0.0000000007]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.3833333336]]
-  ObsEq:  [[ 0.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.1833333334]]
-  ObsEq:  [[ 1.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.4333333337]]
-  ObsEq:  [[ 0.            1.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: SD from ST1 to ST2
-  ObsRes: [[-0.0000023285]]
-  ObsEq:  [[ 0.            0.           -0.1132157954 -0.9898425481 -0.0859878686]]
-  ObsCvr: [[0.00000625]]
-
-Observation: AZ from ST1 to ST2
-  ObsRes: [[-0.0000000047]]
-  ObsEq:  [[ 0.            0.            0.003637083  -0.0001025429 -0.0036083457]]
-  ObsCvr: [[0.0000000007]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.3833333336]]
-  ObsEq:  [[ 0.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.1833333334]]
-  ObsEq:  [[ 1.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.4333333337]]
-  ObsEq:  [[ 0.            1.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: SD from ST1 to ST2
-  ObsRes: [[-0.0000023285]]
-  ObsEq:  [[ 0.            0.           -0.1132157954 -0.9898425481 -0.0859878686]]
-  ObsCvr: [[0.00000625]]
-
-Observation: AZ from ST1 to ST2
-  ObsRes: [[-0.0000000047]]
-  ObsEq:  [[ 0.            0.            0.003637083  -0.0001025429 -0.0036083457]]
-  ObsCvr: [[0.0000000007]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.3833333336]]
-  ObsEq:  [[ 0.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.1833333334]]
-  ObsEq:  [[ 1.            0.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: LV from ST1 to ST2
-  ObsRes: [[-0.4333333337]]
-  ObsEq:  [[ 0.            1.           -0.6984039278  0.1105855187 -0.7071087587]]
-  ObsCvr: [[0.00000625]]
-
-Observation: SD from ST1 to ST2
-  ObsRes: [[-0.0000023285]]
-  ObsEq:  [[ 0.            0.           -0.1132157954 -0.9898425481 -0.0859878686]]
-  ObsCvr: [[0.00000625]]
-Iteration 1: max coord change 0.3502m at ST2
+Iteration 1: max coord change 0.3168m at ST2
 Iteration 2: max coord change 0.0003m at ST2
 Iteration 3: max coord change 0.0000m at ST2
 
-Sum of squared residuals:     4266.666679
+Sum of squared residuals:     2133.333339
 Number of parameters:         5
-Number of observations:       21
-Degrees of freedom:           16
-Standard error of unit weight 16.3299
+Number of observations:       6
+Degrees of freedom:           1
+Standard error of unit weight 46.1880
 
 Summary of residuals
 
   Type       NRes   RMS   
-  AZ            4   0.0000
-  LV           12  12.2355
-  SD            4   0.0000
+  AZ            0   1.0000
+  LV            2  46.1880
+  SD            0   1.0000
 
 Calculated setup heights:
 
@@ -1148,31 +983,103 @@ Setup        Height    Error
 
 A            0.2500    -    
 
-B            0.8833   0.0014 (floated 0.0025)
+B            0.8167   0.0020 (floated 0.0025)
 
-C           -0.0833   0.0017
+C           -0.1167   0.0032
 
 >>>> test_252__obs [AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
 , LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
 , LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
 , LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
 , SD,ST1,ST2,0.0000,0.0000,195.2365,0.0025,eqpt=DI20 setup=1 source=/data/testadj1.csv:5
-, AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
-, LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
-, LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
-, LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
-, SD,ST1,ST2,0.0000,0.0000,195.2365,0.0025,eqpt=DI20 setup=1 source=/data/testadj1.csv:5
-, AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
-, LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
-, LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
-, LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
-, SD,ST1,ST2,0.0000,0.0000,195.2365,0.0025,eqpt=DI20 setup=1 source=/data/testadj1.csv:5
-, AZ,ST1,ST2,0.0000,0.0000,95.2365,0.0015,eqpt=T2 setup=A source=/data/testadj1.csv:1
-, LV,ST1,ST2,0.0000,0.0000,5.8010,0.0025,eqpt=GX3 setup=A source=/data/testadj1.csv:2
-, LV,ST1,ST2,0.0000,0.0000,6.5010,0.0025,eqpt=GX3 setup=B source=/data/testadj1.csv:3
-, LV,ST1,ST2,0.0000,0.0000,5.5010,0.0025,eqpt=GX1 setup=C source=/data/testadj1.csv:4
-, SD,ST1,ST2,0.0000,0.0000,195.2365,0.0025,eqpt=DI20 setup=1 source=/data/testadj1.csv:5
 ]
 >>>> test_252__station_st1_coordinates array([171.          , -45.          ,   9.9999999991])
->>>> test_252__station_st2_coordinates array([171.0024648076, -45.0001602455,  15.5843333323])
+>>>> test_252__station_st2_coordinates array([171.0024647955, -45.0001602447,  15.6176666655])
+>>>> test_253__output 
+Observation summary:
+  2 XYZ baseline observations
+  Using refraction coefficient 0.075
+
+Calculating 4 parameters
+Iteration 1: max coord change 0.0000m at ST2
+Iteration 2: max coord change 0.0000m at None
+
+Sum of squared residuals:     0.000000
+Number of parameters:         4
+Number of observations:       6
+Degrees of freedom:           2
+Standard error of unit weight 0.0000
+
+Summary of residuals
+
+  Type       NRes   RMS   
+  GB            4   0.0000
+
+Calculated setup heights:
+
+Setup        Height    Error
+
+B            0.5000   0.0014
+
+>>>> test_253__obs [GB,ST1,ST2,0.0000,0.0000,[49.45778,-167.49028,-82.11707],None
+, GB,ST1,ST2,0.0000,0.0000,[49.10859,-167.43499,-82.47063],None,setup=B
+]
+>>>> test_253__station_st1_coordinates array([171.          , -45.          ,   9.9999999991])
+>>>> test_253__station_st2_coordinates array([171.002, -45.001,  15.   ])
+>>>> test_254__output 
+Observation summary:
+  1 Slope distance observations
+  Using refraction coefficient 0.075
+
+Calculating 1 parameters
+Iteration 1: max coord change 0.0000m at None
+Iteration 2: max coord change 0.0000m at None
+
+Sum of squared residuals:     0.000000
+Number of parameters:         1
+Number of observations:       1
+Degrees of freedom:           0
+Standard error of unit weight 1.0000
+
+Summary of residuals
+
+  Type       NRes   RMS   
+  SD            0   1.0000
+
+Calculated setup heights:
+
+Setup        Height    Error
+
+S            0.3000   0.3310
+
+>>>> test_254__obs [SD,ST1,ST2,0.0000,0.0000,19280.7189,0.0010,isetup=S tsetup=S
+]
+>>>> test_254__station_st1_coordinates array([171.          , -45.          ,   9.9999999991])
+>>>> test_254__station_st2_coordinates array([171.2, -45.1,  15. ])
+>>>> test_7__output 
+Observation summary:
+  1 XYZ baseline observations
+  Using refraction coefficient 0.075
+
+Calculating 3 parameters
+  ST2 ENU change -0.5000 -1.0000 0.3000
+Iteration 1: max coord change 1.1576m at ST2
+  ST2 ENU change 0.0000 0.0000 0.0000
+Iteration 2: max coord change 0.0000m at None
+
+Sum of squared residuals:     0.000000
+Number of parameters:         3
+Number of observations:       3
+Degrees of freedom:           0
+Standard error of unit weight 1.0000
+
+Summary of residuals
+
+  Type       NRes   RMS   
+  GB            0   1.0000
+
+>>>> test_7__obs [GB,ST1,ST2,0.0000,0.0000,[-18202.45761,-25144.65572,14159.71038],None
+]
+>>>> test_7__station_st1_coordinates array([171.          , -45.          ,   9.9999999991])
+>>>> test_7__station_st2_coordinates array([171.35        , -44.82        ,  20.0000000009])
 >>>>

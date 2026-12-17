@@ -164,6 +164,107 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.setConfig("refraction_coefficient", "0.0")
         self.runAdjustment("Test 5", adj)
 
+    def test_006_snx_gz_file_type(self):
+        """
+        Compressed SINEX files are read with the SINEX reader
+        """
+        from unittest import mock
+        from Geodetic import SinexObsFile
+
+        adj = Adjustment.Adjustment()
+        for filename in ("test.snx", "test.SNX", "test.snx.gz"):
+            with mock.patch.object(SinexObsFile, "read", return_value=[]) as read:
+                adj.observationSourceIterator(filename)
+                read.assert_called_once_with(filename)
+
+    def test_007_debug_station_offsets(self):
+        """
+        Debug output of station coordinate changes
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        obs = [GB(st1, st2)]
+        self.offsetStation(st2, [0.5, 1.0, -0.3])
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1")
+        adj.setConfig("debug_station_offsets", "true")
+        self.runAdjustment("Test 7", adj)
+
+    def test_008_options_from_adjustment(self):
+        """
+        Adjustment options can be copied from another adjustment
+        """
+        adj1 = Adjustment.Adjustment()
+        adj1.setConfig("refraction_coefficient", "0.1")
+        adj2 = Adjustment.Adjustment(options=adj1.options)
+        self.assertEqual(adj2.options.refractionCoefficient, 0.1)
+
+    def test_009_network_csv_extra_data(self):
+        """
+        Write network CSV with extra data columns
+        """
+        net = Network.Network()
+        net.addStation(
+            Station.Station("ST1", llh=(171.0, -45.0, 10.0)),
+            Station.Station("ST2", llh=(171.35, -44.82, 20.0)),
+        )
+        csvfile = self.outputFilePath("test_009.csv")
+        net.writeCsv(csvfile, geodetic=True, extradata={"ST2": {"order": "1"}})
+        with open(csvfile) as f:
+            rows = [line.rstrip().split(",") for line in f]
+        os.remove(csvfile)
+        self.assertEqual(rows[0][-1], "order")
+        self.assertEqual([r[-1] for r in rows[1:]], ["", "1"])
+
+    def test_010_clean_missing_stations(self):
+        """
+        Remove observations to stations without coordinates
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        st3 = Station.Station("ST3", llh=(171.2, -44.9, 15.0))
+        obs = [SD(st1, st2), SD(st1, st3), LV(st3, st2)]
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        self.assertEqual(adj.missingStationList(clean=True), [(False, "ST3")])
+        remaining = [(v.inststn, v.trgtstn) for o in adj.observations for v in o.obsvalues]
+        self.assertEqual(remaining, [("ST1", "ST2")])
+        self.assertEqual(adj.missingStationList(clean=True), [])
+
+    def test_011_error_not_hidden_by_output(self):
+        """
+        An adjustment error is not replaced by an error writing outputs
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.35, -44.82, 20.0))
+        net = Network.Network()
+        net.addStation(st1, st2)
+        obs = [SD(st1, st2)]
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("sinex_output_file", self.outputFilePath("test_011.snx"))
+        adj.setConfig("sinex_site_id", "NOMARK NOMK A NOMARK Missing mark")
+        with self.assertRaises(Adjustment.SingularityError):
+            adj.run()
+
+    def test_012_no_shared_defaults(self):
+        """
+        Adjustments and observation values do not share default containers
+        """
+        from Geodetic.Observation import ObservationValue
+
+        adj1 = Adjustment.Adjustment()
+        adj2 = Adjustment.Adjustment()
+        self.assertIsNot(adj1.stations, adj2.stations)
+        self.assertIsNot(adj1.observations, adj2.observations)
+        v1 = ObservationValue("ST1", "ST2", 1.0)
+        v2 = ObservationValue("ST1", "ST2", 1.0)
+        v1.attributes["setup"] = "A"
+        self.assertEqual(v2.attributes, {})
+
     def test_050_output_coords(self):
         """
         With station heights
@@ -777,6 +878,104 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.setConfig("float_setup_height", "B 0.75 0.0025")
         adj.setConfig("debug_observation_equations", "true")
         self.runAdjustment("Test 252", adj, checkListing=True)
+
+    def test_253_setup_height_gb(self):
+        """
+        Setup height estimated from a GB (3 component) observation
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.002, -45.001, 15.0))
+        obs = [GB(st1, st2), GB(st1, st2, trgthgt=0.5)]
+        obs[1].obsvalues[0].trgthgt = 0.0
+        obs[1].obsvalues[0].attributes = {"setup": "B"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1")
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.setConfig("inst_trgt_setup_attributes", "none setup")
+        self.runAdjustment("Test 253", adj)
+
+    def test_254_setup_height_shared(self):
+        """
+        Setup height used at both the instrument and target of one observation
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.2, -45.1, 15.0))
+        hgt = 0.3
+        error = 0.001
+        obs = [SD(st1, st2, error=error, insthgt=hgt, trgthgt=hgt)]
+        v = obs[0].obsvalues[0]
+        v.insthgt = 0.0
+        v.trgthgt = 0.0
+        v.attributes = {"isetup": "S", "tsetup": "S"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs, verbose=True)
+        adj.setConfig("fix", "ST1 ST2")
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.setConfig("inst_trgt_setup_attributes", "isetup tsetup")
+        self.runAdjustment("Test 254", adj)
+        # Expected standard error from the numerical derivative of SD wrt
+        # a setup height applied at both ends
+        eps = 0.01
+        dsd = (
+            st1.distanceTo(st2, instofst=hgt + eps, trgtofst=hgt + eps)
+            - st1.distanceTo(st2, instofst=hgt - eps, trgtofst=hgt - eps)
+        ) / (2 * eps)
+        expected = error / abs(dsd)
+        stderr = np.sqrt(adj.covariance()[0, 0])
+        if abs(stderr - expected) > 1.0e-3 * expected:
+            self.reportFail(
+                "Test 254 setup height error {0} should be {1}".format(
+                    stderr, expected
+                )
+            )
+
+    def test_255_setup_height_default_attributes(self):
+        """
+        Setup heights use the inst_setup and trgt_setup attributes by default
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.002, -45.001, 15.0))
+        obs = [GB(st1, st2), GB(st1, st2, trgthgt=0.5)]
+        obs[1].obsvalues[0].trgthgt = 0.0
+        obs[1].obsvalues[0].attributes = {"trgt_setup": "B"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("fix", "ST1")
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.run()
+        self.assertEqual(adj.nparam, 4)
+
+    def test_256_setup_height_gx(self):
+        """
+        Setup height on an observation with no target station (GX)
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.002, -45.001, 15.0))
+        obs = [GX(st1, insthgt=0.5), GB(st1, st2, insthgt=0.5)]
+        for o in obs:
+            o.obsvalues[0].insthgt = 0.0
+            o.obsvalues[0].attributes = {"inst_setup": "A"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.setConfig("fix_setup_height", "A 0.5")
+        adj.run()
+        self.assertEqual(adj.nparam, 6)
+        for code in ("ST1", "ST2"):
+            calc = adj.stations.get(code)
+            orig = st1 if code == "ST1" else st2
+            self.assertLess(calc.distanceTo(orig), 1.0e-6)
 
 
 if __name__ == "__main__":

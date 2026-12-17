@@ -3,6 +3,7 @@
 
 import sys
 import io
+import math
 import os.path
 
 basedir=os.path.dirname(os.path.abspath(__file__))
@@ -89,6 +90,11 @@ ST1,ST2,0.12,1.3,95.2365,0.0015
 ST2,ST3,0.15,1.52,87.2365,0.0020
 """
 
+test6 = """
+fromstn,tostn,sd_value,sd_error,zd_value,zd_error
+ST1,ST2,200.0,0.003,60.0,0.001
+"""
+
 
 class CsvObsFileTestCase(fileunittest.TestCase):
     def check_csv_output(self, input, varname, attributes=None, colnames=None):
@@ -145,6 +151,25 @@ class CsvObsFileTestCase(fileunittest.TestCase):
                 "error": "sd_error",
             },
         )
+
+    def test_006_convert_to_hor_dist(self):
+        """
+        SD/ZD pair converted to HD/LV, with the LV error from both
+        """
+        source = io.StringIO(test6.lstrip())
+        obs = {
+            o.obstype.code: o.obsvalues[0]
+            for o in CsvObsFile.readConvertToHorDist(source)
+        }
+        self.assertEqual(sorted(obs), ["HD", "LV"])
+        sdist, sderr, zdist, zderr = 200.0, 0.003, math.radians(60.0), 0.001
+        subtend = sdist * math.sin(zdist) / (2 * CsvObsFile.approxEarthRadius)
+        angle = zdist + subtend
+        self.assertAlmostEqual(obs["LV"].value, sdist * math.cos(angle), 8)
+        lverr = math.hypot(
+            math.radians(zderr) * sdist * math.sin(angle), sderr * math.cos(angle)
+        )
+        self.assertAlmostEqual(obs["LV"].stderr, lverr, 8)
 
 
 if __name__ == "__main__":

@@ -73,7 +73,7 @@ class Options(object):
         Update options from options list, but only if the option is already defined.
         """
         if isinstance(options, Options):
-            options = options.values
+            options = options._values
         for k, v in options.items():
             if k in self._values or addoptions:
                 self._values[k] = v
@@ -197,17 +197,17 @@ class Adjustment(object):
 
     def __init__(
         self,
-        stations=Network(),
-        observations=[],
+        stations=None,
+        observations=None,
         options=None,
         config_file=None,
         output_file=None,
-        plugins=[],
+        plugins=None,
         verbose=False,
     ):
 
-        self.stations = stations
-        self.observations = observations
+        self.stations = stations if stations is not None else Network()
+        self.observations = observations if observations is not None else []
         self.originalXyz = {}
 
         self.options = Options()
@@ -745,12 +745,12 @@ class Adjustment(object):
         if match:
             filetype = match.group(1).lower()
             observationFile = match.group(2)
+        if filetype == "" and re.search(r"\.snx(\.gz)?$", observationFile, re.I):
+            filetype = "snx"
         if filetype == "":
             match = re.search(r"\.(\w+)$", observationFile)
             if match:
                 filetype = match.group(1).lower()
-        if filetype == "" and re.search(r"\.snx(\.gz)?$", observationFile, re.I):
-            filetype = "snx"
         if filetype == "msr":
             from . import MsrFile
 
@@ -836,10 +836,9 @@ class Adjustment(object):
                     missing.add((False, o.inststn))
                 if not good_station(o.trgtstn):
                     missing.add((False, o.trgtstn))
-        if clean:
+        missing = sorted(missing, key=lambda x: x[1])
+        if clean and missing:
             self.filterObsByStation(missing)
-        missing = list(missing)
-        missing.sort(key=lambda x: x[1])
         return missing
 
     def _matchCodeFunc(self, code):
@@ -1180,10 +1179,10 @@ class Adjustment(object):
             xyz = stn.xyz()
             dxyz = paramValues[mapping[0]].dot(mapping[1])
             if printoffsets:
-                denu = stn.enu().dot(dxyz.T).T
+                denu = stn.enu().dot(np.ravel(dxyz))
                 self.writeDebugOutput(
                     "  {0} ENU change {1:.4f} {2:.4f} {3:.4f}\n".format(
-                        code, denu[0, 0], denu[0, 1], denu[0, 2]
+                        code, denu[0], denu[1], denu[2]
                     )
                 )
             if len(mapping) > 2 and mapping[2]:
@@ -1410,7 +1409,8 @@ class Adjustment(object):
                 if doff is None:
                     continue
                 prms, dprm = doff
-                obseq[i0:i1, prms] = dprm.dot(dxyz)
+                # += as the instrument and target may share a parameter
+                obseq[i0:i1, prms] += dprm.dot(dxyz).T
 
         # Need special handling for horizontal angles
 
@@ -1515,7 +1515,7 @@ class Adjustment(object):
             if obseqn.diagonal:
                 wda2 = (1.0 / obseqn.obscovar) * A2
             else:
-                wda2 = linalg.solve(obseqn.obscvr, A2)
+                wda2 = linalg.solve(obseqn.obscovar, A2)
 
             ws = A2.T.dot(wda2)
             if ws.size == 1:
@@ -2080,8 +2080,22 @@ class Adjustment(object):
         self.runSetup()
         try:
             self.runCalculateSolution()
-        finally:
-            self.runOutputs()
+        except Exception:
+            # Write what output we can, but report the error that stopped
+            # the adjustment rather than any error from writing the output.
+            try:
+                self.runOutputs()
+            except Exception as ex:
+                try:
+                    self.write(
+                        "\nError writing output after failed adjustment: {0}\n".format(
+                            str(ex) or repr(ex)
+                        )
+                    )
+                except Exception:
+                    pass
+            raise
+        self.runOutputs()
 
     @staticmethod
     def main(plugins=None, software=None):
@@ -2174,6 +2188,7 @@ class Adjustment(object):
         except Exception as ex:
             errmess = str(ex) or repr(ex)
             print("\nError running adjustment:\n" + errmess)
+            sys.exit(1)
 
 
 if __name__ == "__main__":
