@@ -83,7 +83,7 @@ class StationLocatorTestCase(unittest.TestCase):
         obs = []
         obs.append(AZ(st1, st2))
         obs.append(SD(st1, st2))
-        obs.append(LV(st2, st1))
+        obs.append(LV(st2, st1, insthgt=1.5, trgthgt=4.0))
         self.checkLocator(net, obs, [st2])
 
     def test_001b_hd_zd(self):
