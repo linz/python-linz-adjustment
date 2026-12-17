@@ -953,6 +953,30 @@ class AdjustmentTestCase(fileunittest.TestCase):
         adj.run()
         self.assertEqual(adj.nparam, 4)
 
+    def test_256_setup_height_gx(self):
+        """
+        Setup height on an observation with no target station (GX)
+        """
+        st1 = Station.Station("ST1", llh=(171.0, -45.0, 10.0))
+        st2 = Station.Station("ST2", llh=(171.002, -45.001, 15.0))
+        obs = [GX(st1, insthgt=0.5), GB(st1, st2, insthgt=0.5)]
+        for o in obs:
+            o.obsvalues[0].insthgt = 0.0
+            o.obsvalues[0].attributes = {"inst_setup": "A"}
+        net = Network.Network()
+        net.addStation(st1, st2)
+        adj = Adjustment.Adjustment(stations=net, observations=obs)
+        adj.setOutputFile(io.StringIO())
+        adj.setConfig("use_plugin", "setup_height_plugin")
+        adj.setConfig("calculate_setup_heights", "true")
+        adj.setConfig("fix_setup_height", "A 0.5")
+        adj.run()
+        self.assertEqual(adj.nparam, 6)
+        for code in ("ST1", "ST2"):
+            calc = adj.stations.get(code)
+            orig = st1 if code == "ST1" else st2
+            self.assertLess(calc.distanceTo(orig), 1.0e-6)
+
 
 if __name__ == "__main__":
     fileunittest.main()

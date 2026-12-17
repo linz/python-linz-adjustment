@@ -213,9 +213,13 @@ class SetupHeightPlugin(Plugin):
         havesetups = False
         setupFuncs = self.setupFuncs
         for v in obs.obsvalues:
-            sevalue = [Station.OFFSET_H, 0.0, 0.0, None, None]
+            # Offsets stay None where there is no setup, or no station (eg the
+            # target of a GX observation)
+            sevalue = [Station.OFFSET_H, None, None, None, None]
             offsets.append(sevalue)
-            for i, f in enumerate(setupFuncs):
+            for i, (f, stn) in enumerate(zip(setupFuncs, (v.inststn, v.trgtstn))):
+                if stn is None:
+                    continue
                 setup = f(v)
                 if setup in self.setupHeights:
                     havesetups = True
