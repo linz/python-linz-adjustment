@@ -2086,11 +2086,14 @@ class Adjustment(object):
             try:
                 self.runOutputs()
             except Exception as ex:
-                self.write(
-                    "\nError writing output after failed adjustment: {0}\n".format(
-                        str(ex) or repr(ex)
+                try:
+                    self.write(
+                        "\nError writing output after failed adjustment: {0}\n".format(
+                            str(ex) or repr(ex)
+                        )
                     )
-                )
+                except Exception:
+                    pass
             raise
         self.runOutputs()
 
